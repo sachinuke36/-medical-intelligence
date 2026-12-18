@@ -1,0 +1,218 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+/* Custom components */
+@layer components {
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-all duration-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-medical text-white;
+    @apply hover:bg-medical-dark;
+    @apply focus:ring-medical;
+  }
+
+  .btn-secondary {
+    @apply btn bg-gray-200 text-gray-700;
+    @apply hover:bg-gray-300;
+    @apply focus:ring-gray-500;
+  }
+
+  .btn-danger {
+    @apply btn bg-danger text-white;
+    @apply hover:bg-danger-dark;
+    @apply focus:ring-danger;
+  }
+
+  .input {
+    @apply w-full px-4 py-3 rounded-lg border border-gray-300;
+    @apply focus:outline-none focus:ring-2 focus:ring-medical focus:border-transparent;
+    @apply placeholder-gray-400;
+    @apply transition-all duration-200;
+  }
+
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-gray-100;
+    @apply transition-shadow duration-200;
+    @apply hover:shadow-md;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .badge-primary {
+    @apply badge bg-primary-100 text-primary-800;
+  }
+
+  .badge-warning {
+    @apply badge bg-warning-light text-warning-dark;
+  }
+
+  .badge-danger {
+    @apply badge bg-danger-light text-danger-dark;
+  }
+
+  .badge-success {
+    @apply badge bg-success-light text-success-dark;
+  }
+
+  /* Message bubbles */
+  .message-user {
+    @apply bg-medical text-white rounded-2xl rounded-br-sm;
+  }
+
+  .message-assistant {
+    @apply bg-white border border-gray-200 rounded-2xl rounded-bl-sm;
+  }
+
+  .message-system {
+    @apply bg-gray-100 text-gray-600 rounded-lg text-center italic;
+  }
+}
+
+/* Custom utilities */
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 3px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+  }
+
+  /* Typing indicator */
+  .typing-indicator {
+    @apply flex space-x-1;
+  }
+
+  .typing-indicator span {
+    @apply w-2 h-2 bg-gray-400 rounded-full animate-bounce;
+  }
+
+  .typing-indicator span:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+
+  .typing-indicator span:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+
+  /* Markdown content styling */
+  .markdown-content h1 {
+    @apply text-2xl font-bold mt-4 mb-2;
+  }
+
+  .markdown-content h2 {
+    @apply text-xl font-semibold mt-3 mb-2;
+  }
+
+  .markdown-content h3 {
+    @apply text-lg font-medium mt-2 mb-1;
+  }
+
+  .markdown-content p {
+    @apply my-2;
+  }
+
+  .markdown-content ul {
+    @apply list-disc list-inside my-2 space-y-1;
+  }
+
+  .markdown-content ol {
+    @apply list-decimal list-inside my-2 space-y-1;
+  }
+
+  .markdown-content code {
+    @apply bg-gray-100 px-1.5 py-0.5 rounded text-sm font-mono;
+  }
+
+  .markdown-content pre {
+    @apply bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto my-2;
+  }
+
+  .markdown-content pre code {
+    @apply bg-transparent p-0;
+  }
+
+  .markdown-content blockquote {
+    @apply border-l-4 border-medical pl-4 italic text-gray-600 my-2;
+  }
+
+  .markdown-content a {
+    @apply text-medical hover:underline;
+  }
+
+  .markdown-content table {
+    @apply w-full border-collapse my-2;
+  }
+
+  .markdown-content th,
+  .markdown-content td {
+    @apply border border-gray-300 px-3 py-2 text-left;
+  }
+
+  .markdown-content th {
+    @apply bg-gray-100 font-semibold;
+  }
+}
+
+/* Animation keyframes */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Disclaimer styling */
+.disclaimer {
+  @apply bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-800;
+}
+
+.disclaimer strong {
+  @apply text-amber-900;
+}
+
+/* Loading skeleton */
+.skeleton {
+  @apply animate-pulse bg-gray-200 rounded;
+}
