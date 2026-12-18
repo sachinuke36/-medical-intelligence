@@ -2,7 +2,7 @@
  * Main application component
  */
 
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Header, Sidebar, ChatContainer, HelpModal } from './components';
 import { useChat, useHealth } from './hooks';
 import { submitFeedback } from './services/api';
@@ -22,7 +22,7 @@ const App: React.FC = () => {
   }, []);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  const { health, isHealthy } = useHealth({ pollInterval: 30000 });
+  const { isHealthy } = useHealth({ pollInterval: 30000 });
 
   const {
     messages,
