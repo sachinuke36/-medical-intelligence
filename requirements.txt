@@ -1,1 +1,3 @@
 groq>=0.11.0
+pinecone-client>=3.0.0
+httpx>=0.26.0
