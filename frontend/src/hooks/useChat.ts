@@ -51,7 +51,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
       // In REST mode, consider connected if we can reach the API
       const checkConnection = async () => {
         try {
-          const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/health`);
+          const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/health/live`);
           setIsConnected(response.ok);
         } catch {
           setIsConnected(false);
