@@ -12,8 +12,8 @@ from src.embeddings.base import BaseEmbedding, EmbeddingResult
 from src.embeddings.batch_processor import BatchEmbeddingProcessor
 
 # Choose embedding provider based on environment
-# Default to pinecone_inference for cloud deployment (most reliable)
-EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "pinecone_inference")
+# Default to hf_inference (384 dimensions, matches existing Pinecone index)
+EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "hf_inference")
 
 if EMBEDDING_PROVIDER == "local":
     from src.embeddings.sentence_transformer import SentenceTransformerEmbedding

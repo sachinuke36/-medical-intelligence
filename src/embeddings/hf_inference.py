@@ -5,7 +5,6 @@ No local PyTorch required - uses HF API for embeddings.
 
 import os
 import time
-import requests
 from typing import List, Optional
 
 from config.logging_config import get_logger
@@ -19,10 +18,8 @@ class HFInferenceEmbedding(BaseEmbedding):
     Embedding generator using HuggingFace Inference API.
 
     No local model loading - calls HF API directly.
-    Free tier available with rate limits.
+    Uses huggingface_hub InferenceClient for better reliability.
     """
-
-    API_URL = "https://api-inference.huggingface.co/pipeline/feature-extraction/"
 
     def __init__(
         self,
@@ -36,9 +33,9 @@ class HFInferenceEmbedding(BaseEmbedding):
         if "mpnet" in model_name or "PubMed" in model_name:
             self._dimension = 768
 
-        self._headers = {}
-        if self._api_key:
-            self._headers["Authorization"] = f"Bearer {self._api_key}"
+        # Use huggingface_hub InferenceClient
+        from huggingface_hub import InferenceClient
+        self._client = InferenceClient(token=self._api_key)
 
         logger.info(f"Initialized HFInferenceEmbedding with model: {model_name}")
 
@@ -59,19 +56,19 @@ class HFInferenceEmbedding(BaseEmbedding):
                 dimension=self._dimension,
             )
 
-        url = f"{self.API_URL}{self._model_name}"
         max_retries = 3
 
         for attempt in range(max_retries):
             try:
-                response = requests.post(
-                    url,
-                    headers=self._headers,
-                    json={"inputs": texts, "options": {"wait_for_model": True}},
-                    timeout=60,
+                # Use feature_extraction from InferenceClient
+                embeddings = self._client.feature_extraction(
+                    text=texts,
+                    model=self._model_name,
                 )
-                response.raise_for_status()
-                embeddings = response.json()
+
+                # Convert to list if needed
+                if hasattr(embeddings, 'tolist'):
+                    embeddings = embeddings.tolist()
 
                 return EmbeddingResult(
                     embeddings=embeddings,
@@ -82,7 +79,7 @@ class HFInferenceEmbedding(BaseEmbedding):
             except Exception as e:
                 logger.error(f"HF Inference API error (attempt {attempt + 1}/{max_retries}): {e}")
                 if attempt < max_retries - 1:
-                    time.sleep(2 ** attempt)  # Exponential backoff
+                    time.sleep(2 ** attempt)
                 else:
                     raise
 
