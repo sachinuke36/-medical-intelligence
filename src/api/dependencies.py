@@ -55,7 +55,7 @@ class ServiceContainer:
             from src.retrieval.service import RetrievalService
             from src.llm.groq_llm import GroqLLM
             from src.vectorstore import get_vector_store
-            from src.embeddings.sentence_transformer import SentenceTransformerEmbedding
+            from src.embeddings import DefaultEmbedding
             import asyncio
 
             settings = get_settings()
@@ -74,8 +74,8 @@ class ServiceContainer:
             vector_store._index = pc.Index(settings.pinecone_index_name)
             vector_store._initialized = True
 
-            # Initialize embedding model
-            embedding_model = SentenceTransformerEmbedding()
+            # Initialize embedding model (uses HF Inference API by default, no PyTorch needed)
+            embedding_model = DefaultEmbedding()
 
             # Initialize retrieval service
             retrieval_service = RetrievalService(
