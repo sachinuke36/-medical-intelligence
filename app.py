@@ -1,171 +1,75 @@
 """
-Medical Intelligence - Gradio Interface for Hugging Face Spaces
+Medical Intelligence - Simple Gradio Chatbot
 """
 
 import os
 import gradio as gr
-import httpx
-from typing import List, Tuple
+from groq import Groq
 
-# API Configuration - Set your backend URL here or use environment variable
-API_URL = os.getenv("API_URL", "http://localhost:8000")
+# Initialize Groq client
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-# For HF Spaces, we'll run the backend locally
-# Import backend components
-import sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# System prompt for medical assistant
+SYSTEM_PROMPT = """You are Medical Intelligence, an AI-powered medical information assistant.
 
-from dotenv import load_dotenv
-load_dotenv()
+You provide accurate, evidence-based information about:
+- Medications and their uses
+- Drug interactions and safety
+- Side effects and warnings
+- Dosage guidance
 
-# Initialize backend components
-from config.settings import get_settings
-from src.graph.supervisor import MedicalSupervisor, SupervisorConfig
-from src.retrieval.service import RetrievalService
-from src.vectorstore.pinecone_store import PineconeVectorStore
-from src.embeddings.sentence_transformer import SentenceTransformerEmbedding
-from src.llm.groq_llm import GroqLLM
+IMPORTANT RULES:
+1. Always cite FDA or medical sources when possible
+2. Include relevant warnings and contraindications
+3. Recommend consulting a healthcare provider for personal medical decisions
+4. Never diagnose conditions or replace professional medical advice
 
-# Global instances
-supervisor = None
-retrieval_service = None
+Format responses clearly with sections when appropriate."""
 
-async def initialize():
-    """Initialize all services."""
-    global supervisor, retrieval_service
+def chat(message, history):
+    """Process chat message using Groq."""
 
-    if supervisor is not None:
-        return
+    # Build messages from history
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
-    settings = get_settings()
+    for user_msg, assistant_msg in history:
+        messages.append({"role": "user", "content": user_msg})
+        messages.append({"role": "assistant", "content": assistant_msg})
 
-    # Initialize components
-    embedding = SentenceTransformerEmbedding()
-    vector_store = PineconeVectorStore()
-    await vector_store.initialize()
-
-    retrieval_service = RetrievalService(
-        vector_store=vector_store,
-        embedding=embedding,
-    )
-
-    llm = GroqLLM()
-
-    supervisor = MedicalSupervisor(
-        retrieval_service=retrieval_service,
-        llm=llm,
-        config=SupervisorConfig(
-            enable_multi_agent=True,
-            include_disclaimer=True,
-        ),
-    )
-
-    print("Services initialized successfully!")
-
-async def chat(message: str, history: List[Tuple[str, str]]) -> str:
-    """Process a chat message and return response."""
-    global supervisor
-
-    # Initialize on first message
-    if supervisor is None:
-        await initialize()
+    messages.append({"role": "user", "content": message})
 
     try:
-        # Process the query
-        result = await supervisor.process(
-            query=message,
-            session_id=None,
+        # Call Groq API
+        response = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=messages,
+            temperature=0.1,
+            max_tokens=2048,
         )
 
-        response = result.response
-
-        # Add citations if available
-        if result.citations:
-            response += "\n\n**Sources:**\n"
-            for i, citation in enumerate(result.citations[:3], 1):
-                source = citation.get("source_name", "FDA")
-                response += f"- {source}\n"
+        answer = response.choices[0].message.content
 
         # Add disclaimer
-        response += "\n\n---\n*This information is for educational purposes only. Always consult a healthcare provider.*"
+        answer += "\n\n---\n*Disclaimer: This is for educational purposes only. Consult a healthcare provider for medical advice.*"
 
-        return response
+        return answer
 
     except Exception as e:
-        return f"I apologize, but I encountered an error processing your question. Please try again.\n\nError: {str(e)}"
+        return f"Error: {str(e)}. Please check if GROQ_API_KEY is set in Space secrets."
 
 # Create Gradio interface
-with gr.Blocks(
-    title="Medical Intelligence",
-    theme=gr.themes.Soft(
-        primary_hue="blue",
-        secondary_hue="gray",
-    ),
-) as demo:
-    gr.Markdown(
-        """
-        # Medical Intelligence
-        ### AI-Powered Medical Information Assistant
+demo = gr.ChatInterface(
+    fn=chat,
+    title="💊 Medical Intelligence",
+    description="AI-powered medical information assistant. Ask about medications, interactions, side effects, and dosages.",
+    examples=[
+        "What are the side effects of metformin?",
+        "Can I take ibuprofen with blood thinners?",
+        "What is lisinopril used for?",
+        "What are drug interactions of omeprazole?",
+    ],
+    theme=gr.themes.Soft(primary_hue="blue"),
+)
 
-        Ask questions about medications, drug interactions, side effects, dosages, and more.
-
-        **Example questions:**
-        - What are the side effects of metformin?
-        - Can I take ibuprofen with blood thinners?
-        - What is the recommended dosage for lisinopril?
-        - What are the interactions between aspirin and warfarin?
-        """
-    )
-
-    chatbot = gr.Chatbot(
-        label="Chat",
-        height=500,
-        show_copy_button=True,
-    )
-
-    msg = gr.Textbox(
-        label="Your Question",
-        placeholder="Ask about medications, interactions, side effects...",
-        lines=2,
-    )
-
-    with gr.Row():
-        submit = gr.Button("Send", variant="primary")
-        clear = gr.Button("Clear")
-
-    # Example queries
-    gr.Examples(
-        examples=[
-            "What are the common side effects of metformin?",
-            "Can I take aspirin with warfarin?",
-            "What is lisinopril used for?",
-            "What are the drug interactions of omeprazole?",
-            "Is it safe to take ibuprofen during pregnancy?",
-        ],
-        inputs=msg,
-    )
-
-    gr.Markdown(
-        """
-        ---
-        **Disclaimer:** This AI assistant provides general medical information for educational purposes only.
-        It is not a substitute for professional medical advice, diagnosis, or treatment.
-        Always consult with a qualified healthcare provider before making any changes to your medication regimen.
-        """
-    )
-
-    # Event handlers
-    async def respond(message, chat_history):
-        bot_message = await chat(message, chat_history)
-        chat_history.append((message, bot_message))
-        return "", chat_history
-
-    msg.submit(respond, [msg, chatbot], [msg, chatbot])
-    submit.click(respond, [msg, chatbot], [msg, chatbot])
-    clear.click(lambda: None, None, chatbot, queue=False)
-
-# Launch the app
 if __name__ == "__main__":
-    import asyncio
-    asyncio.run(initialize())
     demo.launch()
