@@ -87,7 +87,8 @@ logs/
 *.pth
 *.bin
 *.onnx
-models/
+/models/
+!src/models/
 
 # Milvus data
 milvus_data/
