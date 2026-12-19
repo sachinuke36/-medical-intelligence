@@ -3,7 +3,6 @@ Vector store implementations for Medical Intelligence.
 """
 
 from src.vectorstore.base import BaseVectorStore, SearchResult, SearchQuery
-from src.vectorstore.milvus_store import MilvusVectorStore
 from src.vectorstore.pinecone_store import PineconeVectorStore
 from src.vectorstore.collection_manager import CollectionManager
 from config.settings import get_settings
@@ -22,6 +21,8 @@ def get_vector_store() -> BaseVectorStore:
     if provider == "pinecone":
         return PineconeVectorStore()
     elif provider == "milvus":
+        # Lazy import to avoid pymilvus dependency when not needed
+        from src.vectorstore.milvus_store import MilvusVectorStore
         return MilvusVectorStore()
     else:
         raise ValueError(f"Unknown vector database provider: {provider}")
@@ -31,7 +32,6 @@ __all__ = [
     "BaseVectorStore",
     "SearchResult",
     "SearchQuery",
-    "MilvusVectorStore",
     "PineconeVectorStore",
     "CollectionManager",
     "get_vector_store",
