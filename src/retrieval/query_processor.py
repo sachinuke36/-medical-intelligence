@@ -244,6 +244,25 @@ class QueryProcessor:
 
         return query
 
+    # Common words that should NOT be extracted as drug names
+    NON_DRUG_WORDS = {
+        "take", "taking", "use", "using", "prescribed", "prescription",
+        "some", "any", "the", "a", "an", "this", "that", "these", "those",
+        "my", "your", "his", "her", "its", "our", "their",
+        "medicine", "medicines", "medication", "medications", "drug", "drugs",
+        "tablet", "tablets", "capsule", "capsules", "pill", "pills",
+        "suggest", "recommend", "help", "need", "want", "should", "could", "would",
+        "what", "which", "how", "why", "when", "where", "who",
+        "good", "best", "better", "effective", "safe", "unsafe",
+        "disease", "condition", "symptom", "symptoms", "treatment", "treatments",
+        "effect", "effects", "side", "cause", "causes",
+        "month", "months", "week", "weeks", "day", "days", "year", "years",
+        "still", "already", "just", "only", "also", "but", "and", "or",
+        "no", "not", "none", "nothing", "do", "does", "did", "done",
+        "started", "start", "stop", "stopped", "took", "taken",
+        "upset", "upsets", "stomach", "stomach",
+    }
+
     def _extract_drug_names(self, query: str) -> List[str]:
         """Extract drug names from query."""
         drugs = set()
@@ -255,16 +274,19 @@ class QueryProcessor:
                 if isinstance(match, tuple):
                     # Extract the drug name part
                     for part in match:
-                        if part.lower() not in {"take", "taking", "use", "using", "prescribed", "prescription"}:
-                            drugs.add(part.lower())
+                        part_lower = part.lower()
+                        if part_lower not in self.NON_DRUG_WORDS and len(part_lower) > 2:
+                            drugs.add(part_lower)
                 else:
-                    drugs.add(match.lower())
+                    match_lower = match.lower()
+                    if match_lower not in self.NON_DRUG_WORDS and len(match_lower) > 2:
+                        drugs.add(match_lower)
 
         # Match against known drugs
         words = query.split()
         for word in words:
             word_lower = word.lower()
-            if word_lower in self.known_drugs:
+            if word_lower in self.known_drugs and word_lower not in self.NON_DRUG_WORDS:
                 drugs.add(word_lower)
 
         return list(drugs)

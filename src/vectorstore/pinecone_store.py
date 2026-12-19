@@ -199,9 +199,10 @@ class PineconeVectorStore(BaseVectorStore):
         if query.document_types:
             filter_dict["document_type"] = {"$in": query.document_types}
 
-        if query.drug_names:
-            # Match any drug in the list
-            filter_dict["drug_names"] = {"$in": [d.lower() for d in query.drug_names]}
+        # NOTE: Drug names filter disabled - semantic search handles drug matching better
+        # Exact matching fails for "zinc" vs "zinc sulfate", etc.
+        # if query.drug_names:
+        #     filter_dict["drug_names"] = {"$in": [d.lower() for d in query.drug_names]}
 
         if query.categories:
             filter_dict["category"] = {"$in": query.categories}
