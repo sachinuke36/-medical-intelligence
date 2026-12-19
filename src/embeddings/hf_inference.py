@@ -4,7 +4,8 @@ No local PyTorch required - uses HF API for embeddings.
 """
 
 import os
-import httpx
+import time
+import requests
 from typing import List, Optional
 
 from config.logging_config import get_logger
@@ -50,7 +51,7 @@ class HFInferenceEmbedding(BaseEmbedding):
         return self._dimension
 
     def embed_texts(self, texts: List[str]) -> EmbeddingResult:
-        """Generate embeddings using HF Inference API."""
+        """Generate embeddings using HF Inference API with retry logic."""
         if not texts:
             return EmbeddingResult(
                 embeddings=[],
@@ -59,26 +60,31 @@ class HFInferenceEmbedding(BaseEmbedding):
             )
 
         url = f"{self.API_URL}{self._model_name}"
+        max_retries = 3
 
-        try:
-            with httpx.Client(timeout=60.0) as client:
-                response = client.post(
+        for attempt in range(max_retries):
+            try:
+                response = requests.post(
                     url,
                     headers=self._headers,
                     json={"inputs": texts, "options": {"wait_for_model": True}},
+                    timeout=60,
                 )
                 response.raise_for_status()
                 embeddings = response.json()
 
-            return EmbeddingResult(
-                embeddings=embeddings,
-                model_name=self._model_name,
-                dimension=self._dimension,
-            )
+                return EmbeddingResult(
+                    embeddings=embeddings,
+                    model_name=self._model_name,
+                    dimension=self._dimension,
+                )
 
-        except Exception as e:
-            logger.error(f"HF Inference API error: {e}")
-            raise
+            except Exception as e:
+                logger.error(f"HF Inference API error (attempt {attempt + 1}/{max_retries}): {e}")
+                if attempt < max_retries - 1:
+                    time.sleep(2 ** attempt)  # Exponential backoff
+                else:
+                    raise
 
     def embed_query(self, query: str) -> List[float]:
         """Generate embedding for a single query."""
