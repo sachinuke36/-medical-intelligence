@@ -1,3 +1,15 @@
+---
+title: Medical Intelligence
+emoji: 💊
+colorFrom: blue
+colorTo: green
+sdk: gradio
+sdk_version: 4.44.0
+app_file: app.py
+pinned: false
+license: mit
+---
+
 # Medical Intelligence
 
 > AI-powered Multi-Agent RAG System for Healthcare Professionals
