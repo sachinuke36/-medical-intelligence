@@ -3,6 +3,11 @@ Embedding generation for Medical Intelligence.
 """
 
 import os
+from dotenv import load_dotenv
+
+# Load .env file for local development
+load_dotenv()
+
 from src.embeddings.base import BaseEmbedding, EmbeddingResult
 from src.embeddings.batch_processor import BatchEmbeddingProcessor
 
