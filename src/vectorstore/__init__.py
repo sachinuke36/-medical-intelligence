@@ -4,7 +4,6 @@ Vector store implementations for Medical Intelligence.
 
 from src.vectorstore.base import BaseVectorStore, SearchResult, SearchQuery
 from src.vectorstore.pinecone_store import PineconeVectorStore
-from src.vectorstore.collection_manager import CollectionManager
 from config.settings import get_settings
 
 
@@ -28,11 +27,17 @@ def get_vector_store() -> BaseVectorStore:
         raise ValueError(f"Unknown vector database provider: {provider}")
 
 
+def get_collection_manager():
+    """Lazy import CollectionManager to avoid pymilvus dependency."""
+    from src.vectorstore.collection_manager import CollectionManager
+    return CollectionManager
+
+
 __all__ = [
     "BaseVectorStore",
     "SearchResult",
     "SearchQuery",
     "PineconeVectorStore",
-    "CollectionManager",
     "get_vector_store",
+    "get_collection_manager",
 ]
